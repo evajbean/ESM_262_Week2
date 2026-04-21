@@ -1,0 +1,96 @@
+---
+title: "ESM 262, Homework 1"
+author: "Eva Juengling Bean, Emma Sayre"
+format: pdf
+editor: visual
+---
+
+```{r}
+#| label: load.libraries
+#| include: false
+#| echo: false
+
+library(tidyverse)
+library(here)
+library(janitor)
+library(car)
+library(MuMIn)
+```
+
+# Data Analysis Task 1:
+
+## Calculate and Plot Maximum Snowpack per Year
+
+```{r}
+#| label: load-data-eda
+#| include: false
+#| echo: false
+
+data <- read.csv(here("data/p301.csv"))
+
+```
+
+```{r}
+#| label: calculate-max
+#| echo: false
+
+data.snowpack <- data |>
+  select(snowpack, year)
+
+max.snowpack <- data.snowpack|>
+  group_by(year)|>
+  mutate(max.snowpack=max(snowpack))
+```
+
+```{r}
+#| label: plot-max
+#| echo: false
+#| fig.cap: "Max Snowpack per Year"
+
+ggplot(max.snowpack)+
+  geom_line(aes(x=year, y=max.snowpack))+
+  ylim(0,1.2)+
+  xlab("Year")+
+  ylab("Maximum Snowpack (ft)")+
+  theme_bw()
+```
+
+From this graph, it appears that the snowpack in this area peaked in 1968, at just under 1.1 feet. We are interested to see if average streamflow per year was impacted by this peak in snowpack.
+
+# Data Analysis Task 2:
+
+### Do Higher Levels of Winter Snowpack Correlate with Higher Average Streamflow?
+
+```{r}
+#| label: lm
+#| echo: false
+data.lm <- data |>
+  select(month, year, snowpack, streamflow)|>
+  group_by(year)|>
+  mutate(max.snowpack=max(snowpack), avg.streamflow=mean(streamflow))
+
+  
+m.1 <- lm(avg.streamflow~1, data=data.lm)
+m.2 <- lm(avg.streamflow~max.snowpack, data=data.lm)
+
+summary(m.1)
+summary(m.2)
+
+model.sel(m.1,m.2, rank=BIC)
+```
+
+From the linear model development and model selection above, average yearly streamflow does increases significantly with and increase in maximum snowpack, but we should plot it to make sure.
+
+## Plot Linear Model Selected:
+
+```{r}
+#| label: lm-plot
+#| echo: false
+
+ggplot(data.lm, aes(x=max.snowpack,y=avg.streamflow))+
+  geom_point(size=1)+
+  geom_abline(intercept=coef(m.2)[1], slope=coef(m.2)[2])+
+  xlab("Maximum Snowpack")+
+  ylab("Average Streamflow")+
+  theme_bw()
+```
