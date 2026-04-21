@@ -57,7 +57,7 @@ ggplot(max.snowpack)+
 
 From this graph, it appears that the snowpack in this area peaked in 1968, at just under 1.1 feet. We are interested to see if average streamflow per year was impacted by this peak in snowpack.
 
-# Data Analysis Task 2:
+# Data Analysis Task 2:  {scrollable=""}
 
 ### Do Higher Levels of Winter Snowpack Correlate with Higher Average Streamflow?
 
